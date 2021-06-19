@@ -10,8 +10,7 @@ block_1 {
 (config_file
   (body
     (block
-      (identifier)
-      (body))))
+      (identifier))))
 
 ================================================================================
 basic block on one line
@@ -69,8 +68,7 @@ block_1 {
       (identifier)
       (body
         (block
-          (identifier)
-          (body))))))
+          (identifier))))))
 
 ================================================================================
 nested block on one line
