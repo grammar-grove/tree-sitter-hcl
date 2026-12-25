@@ -319,7 +319,8 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
         }
         return false;
     }
-    if (valid_symbols[HEREDOC_IDENTIFIER]) {
+    /* A literal chunk is never valid right after `<<`: both are valid only in error recovery, which must not open one. */
+    if (valid_symbols[HEREDOC_IDENTIFIER] && !valid_symbols[TEMPLATE_LITERAL_CHUNK]) {
         return scan_heredoc_opener(scanner, lexer);
     }
     return false;

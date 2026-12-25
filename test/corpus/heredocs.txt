@@ -174,3 +174,35 @@ EOT
 --------------------------------------------------------------------------------
 
 (config_file)
+
+================================================================================
+error recovery does not open a heredoc without <<
+================================================================================
+
+a ? :
+y
+zz
+c = 2
+d = "x"
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (ERROR
+        (UNEXPECTED 'y')
+        (UNEXPECTED 'z')
+        (UNEXPECTED 'c'))
+      (expression
+        (literal_value
+          (numeric_lit))))
+    (attribute
+      (identifier)
+      (expression
+        (literal_value
+          (string_lit
+            (quoted_template_start)
+            (template_literal)
+            (quoted_template_end)))))))
