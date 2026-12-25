@@ -22,9 +22,13 @@ pins them by commit. Versions are GitHub tags and releases; it is not published 
 
 ## Known limitations
 
-- `.tfvars.json` and other JSON files are not HCL: a top-level object is accepted, JSON-only escapes are not.
-- Templates are parsed, but `<<-` indentation is not stripped from the literal content.
-- A non-ASCII character that is not whitespace is accepted in a heredoc identifier.
+- The grammar is HCL2. Legacy HCL1 forms that HCL2 rejects, such as quoted argument names, leave `ERROR` nodes.
+- `.tfvars.json` and other JSON files are not HCL and need a JSON grammar: a top-level object is accepted, JSON-only
+  escapes are not.
+- The literal content of a `<<-` heredoc keeps its indentation: tree nodes span the source text, and stripping it is
+  left to whatever evaluates the template.
+- A non-ASCII character that is not whitespace is accepted in a heredoc identifier: telling Unicode letters from the
+  rest needs a character table in the scanner, and only invalid input is affected.
 
 ## Develop
 
