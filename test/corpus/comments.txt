@@ -153,3 +153,28 @@ comment at end of file
 
 (config_file
   (comment))
+
+================================================================================
+block comment ending in several asterisks
+================================================================================
+
+/** a * b / c **/
+a = 1 /***/
+b = 2
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (comment)
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (literal_value
+          (numeric_lit))))
+    (comment)
+    (attribute
+      (identifier)
+      (expression
+        (literal_value
+          (numeric_lit))))))

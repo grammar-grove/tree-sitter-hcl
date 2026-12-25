@@ -5,28 +5,27 @@
       "camelcase": "HCL",
       "scope": "source.hcl",
       "path": ".",
-      "file-types": [
-        "hcl"
-      ]
+      "file-types": ["hcl"]
     },
     {
       "name": "terraform",
       "camelcase": "Terraform",
       "scope": "source.terraform",
       "path": "dialects/terraform",
-      "file-types": [
-        "tf",
-        "tfvars",
-        "tofu"
-      ]
+      "file-types": ["tf", "tfvars", "tofu"]
     }
   ],
   "metadata": {
-    "version": "1.2.0",
-    "license": "Apache-2.0",
-    "description": "HCL and terraform grammar for tree-sitter",
+    "version": "0.1.0",
+    "license": "Apache-2.0 AND MIT",
+    "description": "HCL and Terraform grammars for tree-sitter",
+    "authors": [
+      {
+        "name": "Michael Hoffmann"
+      }
+    ],
     "links": {
-      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-hcl"
+      "repository": "https://github.com/grammar-grove/tree-sitter-hcl"
     }
   }
 }

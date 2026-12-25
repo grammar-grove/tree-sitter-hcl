@@ -1,6 +1,6 @@
 ======
 Unary operation on variable with splat expression
-=====
+======
 
 foo = !var.bar
 

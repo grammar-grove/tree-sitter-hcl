@@ -44,24 +44,12 @@ module.exports = function make_grammar(dialect) {
       attribute: ($) => seq($.identifier, "=", $.expression),
 
       block: ($) =>
-        seq(
-          $.identifier,
-          repeat(choice($.string_lit, $.identifier)),
-          $.block_start,
-          optional($.body),
-          $.block_end,
-        ),
+        seq($.identifier, repeat(choice($.string_lit, $.identifier)), $.block_start, optional($.body), $.block_end),
 
       block_start: ($) => "{",
       block_end: ($) => "}",
 
-      identifier: ($) =>
-        token(
-          seq(
-            choice(/\p{ID_Start}/u, "_"),
-            repeat(choice(/\p{ID_Continue}/u, "-", "::")),
-          ),
-        ),
+      identifier: ($) => token(seq(choice(/\p{ID_Start}/u, "_"), repeat(choice(/\p{ID_Continue}/u, "-", "::")))),
 
       expression: ($) => prec.right(choice($._expr_term, $.conditional)),
 
@@ -83,25 +71,16 @@ module.exports = function make_grammar(dialect) {
           seq("(", $.expression, ")"),
         ),
 
-      literal_value: ($) =>
-        choice($.numeric_lit, $.bool_lit, $.null_lit, $.string_lit),
+      literal_value: ($) => choice($.numeric_lit, $.bool_lit, $.null_lit, $.string_lit),
 
-      numeric_lit: ($) =>
-        choice(/[0-9]+(\.[0-9]+([eE][-+]?[0-9]+)?)?/, /0x[0-9a-zA-Z]+/),
+      numeric_lit: ($) => choice(/[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?/, /0x[0-9a-zA-Z]+/),
 
       bool_lit: ($) => choice("true", "false"),
 
       null_lit: ($) => "null",
 
       string_lit: ($) =>
-        prec(
-          PREC.string_lit,
-          seq(
-            $.quoted_template_start,
-            optional($.template_literal),
-            $.quoted_template_end,
-          ),
-        ),
+        prec(PREC.string_lit, seq($.quoted_template_start, optional($.template_literal), $.quoted_template_end)),
 
       collection_value: ($) => choice($.tuple, $.object),
 
@@ -112,32 +91,16 @@ module.exports = function make_grammar(dialect) {
       tuple_start: ($) => "[",
       tuple_end: ($) => "]",
 
-      _tuple_elems: ($) =>
-        seq(
-          $.expression,
-          repeat(seq($._comma, $.expression)),
-          optional($._comma),
-        ),
+      _tuple_elems: ($) => seq($.expression, repeat(seq($._comma, $.expression)), optional($._comma)),
 
-      object: ($) =>
-        seq($.object_start, optional($._object_elems), $.object_end),
+      object: ($) => seq($.object_start, optional($._object_elems), $.object_end),
 
       object_start: ($) => "{",
       object_end: ($) => "}",
 
-      _object_elems: ($) =>
-        seq(
-          $.object_elem,
-          repeat(seq(optional($._comma), $.object_elem)),
-          optional($._comma),
-        ),
+      _object_elems: ($) => seq($.object_elem, repeat(seq(optional($._comma), $.object_elem)), optional($._comma)),
 
-      object_elem: ($) =>
-        seq(
-          field("key", $.expression),
-          choice("=", ":"),
-          field("val", $.expression),
-        ),
+      object_elem: ($) => seq(field("key", $.expression), choice("=", ":"), field("val", $.expression)),
 
       index: ($) => choice($.new_index, $.legacy_index),
 
@@ -148,22 +111,13 @@ module.exports = function make_grammar(dialect) {
 
       splat: ($) => choice($.attr_splat, $.full_splat),
 
-      attr_splat: ($) =>
-        prec.right(seq(".*", repeat(choice($.get_attr, $.index)))),
+      attr_splat: ($) => prec.right(seq(".*", repeat(choice($.get_attr, $.index)))),
 
-      full_splat: ($) =>
-        prec.right(seq("[*]", repeat(choice($.get_attr, $.index)))),
+      full_splat: ($) => prec.right(seq("[*]", repeat(choice($.get_attr, $.index)))),
 
       for_expr: ($) => choice($.for_tuple_expr, $.for_object_expr),
 
-      for_tuple_expr: ($) =>
-        seq(
-          $.tuple_start,
-          $.for_intro,
-          $.expression,
-          optional($.for_cond),
-          $.tuple_end,
-        ),
+      for_tuple_expr: ($) => seq($.tuple_start, $.for_intro, $.expression, optional($.for_cond), $.tuple_end),
 
       for_object_expr: ($) =>
         seq(
@@ -177,49 +131,29 @@ module.exports = function make_grammar(dialect) {
           $.object_end,
         ),
 
-      for_intro: ($) =>
-        seq(
-          "for",
-          $.identifier,
-          optional(seq(",", $.identifier)),
-          "in",
-          $.expression,
-          ":",
-        ),
+      for_intro: ($) => seq("for", $.identifier, optional(seq(",", $.identifier)), "in", $.expression, ":"),
 
       for_cond: ($) => seq("if", $.expression),
 
       variable_expr: ($) => prec.right($.identifier),
 
       function_call: ($) =>
-        seq(
-          $.identifier,
-          $._function_call_start,
-          optional($.function_arguments),
-          $._function_call_end,
-        ),
+        seq($.identifier, $._function_call_start, optional($.function_arguments), $._function_call_end),
 
       _function_call_start: ($) => "(",
       _function_call_end: ($) => ")",
 
       function_arguments: ($) =>
-        prec.right(
-          seq(
-            $.expression,
-            repeat(seq($._comma, $.expression)),
-            optional(choice($._comma, $.ellipsis)),
-          ),
-        ),
+        prec.right(seq($.expression, repeat(seq($._comma, $.expression)), optional(choice($._comma, $.ellipsis)))),
 
       ellipsis: ($) => token("..."),
 
-      conditional: ($) =>
-        prec.left(seq($.expression, "?", $.expression, ":", $.expression)),
+      // Right associative: `a ? b : c ? d : e` nests in the false branch.
+      conditional: ($) => prec.right(seq($.expression, "?", $.expression, ":", $.expression)),
 
       operation: ($) => choice($.unary_operation, $.binary_operation),
 
-      unary_operation: ($) =>
-        prec.left(PREC.unary, seq(choice("-", "!"), $._expr_term)),
+      unary_operation: ($) => prec.left(PREC.unary, seq(choice("-", "!"), $._expr_term)),
 
       binary_operation: ($) => {
         const table = [
@@ -232,44 +166,22 @@ module.exports = function make_grammar(dialect) {
         ];
 
         return choice(
-          ...table.map(([precedence, operator]) =>
-            prec.left(precedence, seq($._expr_term, operator, $._expr_term)),
-          ),
+          ...table.map(([precedence, operator]) => prec.left(precedence, seq($._expr_term, operator, $._expr_term))),
         );
       },
 
       template_expr: ($) => choice($.quoted_template, $.heredoc_template),
 
       quoted_template: ($) =>
-        prec(
-          PREC.quoted_template,
-          seq(
-            $.quoted_template_start,
-            optional($._template),
-            $.quoted_template_end,
-          ),
-        ),
+        prec(PREC.quoted_template, seq($.quoted_template_start, optional($._template), $.quoted_template_end)),
 
-      heredoc_template: ($) =>
-        seq(
-          $.heredoc_start,
-          $.heredoc_identifier,
-          optional($._template),
-          $.heredoc_identifier,
-        ),
+      heredoc_template: ($) => seq($.heredoc_start, $.heredoc_identifier, optional($._template), $.heredoc_identifier),
 
       heredoc_start: ($) => choice("<<", "<<-"),
 
       strip_marker: ($) => "~",
 
-      _template: ($) =>
-        repeat1(
-          choice(
-            $.template_interpolation,
-            $.template_directive,
-            $.template_literal,
-          ),
-        ),
+      _template: ($) => repeat1(choice($.template_interpolation, $.template_directive, $.template_literal)),
 
       template_literal: ($) => prec.right(repeat1($._template_literal_chunk)),
 
@@ -284,8 +196,7 @@ module.exports = function make_grammar(dialect) {
 
       template_directive: ($) => choice($.template_for, $.template_if),
 
-      template_for: ($) =>
-        seq($.template_for_start, optional($._template), $.template_for_end),
+      template_for: ($) => seq($.template_for_start, optional($._template), $.template_for_end),
 
       template_for_start: ($) =>
         seq(
@@ -345,13 +256,13 @@ module.exports = function make_grammar(dialect) {
           $.template_directive_end,
         ),
 
-      // http://stackoverflow.com/questions/13014947/regex-to-match-a-c-style-multiline-comment/36328890#36328890
       comment: ($) =>
         token(
           choice(
             seq("#", /.*/),
             seq("//", /.*/),
-            seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/"),
+            // Up to the first "*/": no run of asterisks inside is followed by "/".
+            seq("/*", /([^*]|\*+[^*/])*\*+\//),
           ),
         ),
 

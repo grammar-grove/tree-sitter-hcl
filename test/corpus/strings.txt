@@ -205,3 +205,74 @@ foo = "$${ var.bar }"
             (quoted_template_start)
             (template_literal)
             (quoted_template_end)))))))
+
+================================================================================
+whitespace only string
+================================================================================
+
+a = "   "
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (literal_value
+          (string_lit
+            (quoted_template_start)
+            (template_literal)
+            (quoted_template_end)))))))
+
+================================================================================
+whitespace around interpolation is literal content
+================================================================================
+
+a = "  ${b}  ${c}  "
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (template_expr
+          (quoted_template
+            (quoted_template_start)
+            (template_literal)
+            (template_interpolation
+              (template_interpolation_start)
+              (expression
+                (variable_expr
+                  (identifier)))
+              (template_interpolation_end))
+            (template_literal)
+            (template_interpolation
+              (template_interpolation_start)
+              (expression
+                (variable_expr
+                  (identifier)))
+              (template_interpolation_end))
+            (template_literal)
+            (quoted_template_end)))))))
+
+================================================================================
+escaped interpolation
+================================================================================
+
+a = "$${b} %%{c} $$${d}"
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (literal_value
+          (string_lit
+            (quoted_template_start)
+            (template_literal)
+            (quoted_template_end)))))))

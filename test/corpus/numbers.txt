@@ -1,0 +1,29 @@
+================================================================================
+exponent without a fraction
+================================================================================
+
+a = [1e10, 2E-3, 4e+1, 1.5e2]
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (collection_value
+          (tuple
+            (tuple_start)
+            (expression
+              (literal_value
+                (numeric_lit)))
+            (expression
+              (literal_value
+                (numeric_lit)))
+            (expression
+              (literal_value
+                (numeric_lit)))
+            (expression
+              (literal_value
+                (numeric_lit)))
+            (tuple_end)))))))

@@ -1,0 +1,39 @@
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "windows-x64"]
+
+[tools]
+node = "26.15.1"
+"github:polylint/polylint" = "0.38.0"
+tree-sitter = "0.27.3"
+
+# Two grammars from one definition: hcl at the root and the terraform dialect, whose scanner is a renamed copy. ~keep
+[tasks.generate]
+description = "Generate both parsers and the terraform copy of the scanner"
+run = [
+  "tree-sitter generate --abi 15",
+  "cd dialects/terraform && tree-sitter generate --abi 15",
+  "sed 's/tree_sitter_hcl_/tree_sitter_terraform_/g' src/scanner.c > dialects/terraform/src/scanner.c",
+]
+
+[tasks.test]
+description = "Generate the parsers and run the corpus with each"
+depends = ["generate"]
+run = ["tree-sitter test --rebuild", "cd dialects/terraform && tree-sitter test --rebuild"]
+
+[tasks.verify]
+description = "Checks CI runs once, on Linux; fails when a committed src/ is stale"
+depends = ["generate"]
+run = ["git diff --exit-code -- src dialects/terraform/src"]
+
+[tasks.lint]
+description = "Lint with poly"
+run = "poly lint ."
+
+[tasks.format]
+description = "Format with poly"
+run = "poly fmt --fix ."
+
+[tasks."format:check"]
+description = "Check formatting with poly"
+run = "poly fmt ."

@@ -1,39 +1,46 @@
 # tree-sitter-hcl
 
-tree-sitter grammar for the [HCL](https://github.com/hashicorp/hcl/blob/main/hclsyntax/spec.md) language
+[![CI](https://github.com/grammar-grove/tree-sitter-hcl/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-hcl/actions/workflows/ci.yml)
 
-## Try It Out
+[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for HCL and its Terraform dialect, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-Try the parser in the [playground](https://tree-sitter-grammars.github.io/tree-sitter-hcl/)
+## Origin
 
-## Example
+Forked from [tree-sitter-grammars/tree-sitter-hcl](https://github.com/tree-sitter-grammars/tree-sitter-hcl) at
+`64ad627` and detached from its fork network. The history was filtered to drop third-party Terraform files under
+licenses this project does not accept, so upstream changes are carried over by hand.
 
-Highlighting `example/example.hcl`:
+`grammar/make_grammar.js` defines both grammars: `hcl` at the root and `terraform` in `dialects/terraform`.
+`mise run generate` writes the Terraform scanner from `src/scanner.c`.
 
-![Highlighting Example](https://i.imgur.com/yUJ0ybK.png)
+## Use
 
-## Developing
+The grammars are consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins them by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
-It is recommended to use `nix` to fulfill all development dependencies. To activate the development environment simply run `nix-shell` in the project root.
+## Known limitations
 
-## Running Tests
+- `.tfvars.json` and other JSON files are not HCL: a top-level object is accepted, JSON-only escapes are not.
+- Templates are parsed, but `<<-` indentation is not stripped from the literal content.
+- A non-ASCII character that is not whitespace is accepted in a heredoc identifier.
 
-To run tests simply run `nix-shell --run 'tree-sitter test'`.
+## Develop
 
-## Compliance
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
 
-The directory `example/real_world_stuff` contains a corpus of hcl files that I found with the github query `language:HCL` for users `coreos`, `hashicorp`, `oracle` and `terraform-community-modules`.
-
-```bash
-tree-sitter parse --quiet --stat example/real_world_stuff/*/*
-
-Total parses: 1892; successful parses: 1892; failed parses: 0; success percentage: 100.00%
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
 
-## Fuzzing
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
-See the [fuzzing repo for this parser](https://github.com/MichaHoffmann/tree-sitter-hcl-fuzz)
+## License
 
-## Attributions
-
-Pages were copied from https://github.com/m-novikov/tree-sitter-sql
+[MIT](LICENSE) for Grammar Grove's changes; the upstream grammar is [Apache-2.0](LICENSE-Apache-2.0).

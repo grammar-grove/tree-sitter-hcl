@@ -6,6 +6,6 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-const make_grammar = require('../../make_grammar');
+const make_grammar = require("../../grammar/make_grammar");
 
-module.exports = make_grammar('terraform');
+module.exports = make_grammar("terraform");

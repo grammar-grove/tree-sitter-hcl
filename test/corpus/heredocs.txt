@@ -1,0 +1,176 @@
+================================================================================
+non-ASCII heredoc identifier
+================================================================================
+
+a = <<ÀÈ
+hello
+ÀÈ
+b = 1
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (template_expr
+          (heredoc_template
+            (heredoc_start)
+            (heredoc_identifier)
+            (template_literal)
+            (heredoc_identifier)))))
+    (attribute
+      (identifier)
+      (expression
+        (literal_value
+          (numeric_lit))))))
+
+================================================================================
+indented heredoc keeps leading whitespace in the content
+================================================================================
+
+a = <<-EOT
+    first
+
+    ${b} second
+    EOT
+c = 1
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (template_expr
+          (heredoc_template
+            (heredoc_start)
+            (heredoc_identifier)
+            (template_literal)
+            (template_interpolation
+              (template_interpolation_start)
+              (expression
+                (variable_expr
+                  (identifier)))
+              (template_interpolation_end))
+            (template_literal)
+            (heredoc_identifier)))))
+    (attribute
+      (identifier)
+      (expression
+        (literal_value
+          (numeric_lit))))))
+
+================================================================================
+empty heredoc
+================================================================================
+
+a = <<EOT
+EOT
+b = 1
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (template_expr
+          (heredoc_template
+            (heredoc_start)
+            (heredoc_identifier)
+            (heredoc_identifier)))))
+    (attribute
+      (identifier)
+      (expression
+        (literal_value
+          (numeric_lit))))))
+
+================================================================================
+heredoc identifier prefix does not close it
+================================================================================
+
+a = <<EOT
+EOTX
+  EOT x
+EOT
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (template_expr
+          (heredoc_template
+            (heredoc_start)
+            (heredoc_identifier)
+            (template_literal)
+            (heredoc_identifier)))))))
+
+================================================================================
+heredoc identifier longer than 127 bytes
+================================================================================
+
+a = <<AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+body
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+b = 1
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (template_expr
+          (heredoc_template
+            (heredoc_start)
+            (heredoc_identifier)
+            (template_literal)
+            (heredoc_identifier)))))
+    (attribute
+      (identifier)
+      (expression
+        (literal_value
+          (numeric_lit))))))
+
+================================================================================
+dollar and percent escapes in a heredoc
+================================================================================
+
+a = <<EOT
+$${a} %%{b} $$${c} $ % $$
+EOT
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (template_expr
+          (heredoc_template
+            (heredoc_start)
+            (heredoc_identifier)
+            (template_literal)
+            (heredoc_identifier)))))))
+
+================================================================================
+text after the heredoc identifier is an error
+:error
+================================================================================
+
+a = <<EOT trailing
+body
+EOT
+
+--------------------------------------------------------------------------------
+
+(config_file)

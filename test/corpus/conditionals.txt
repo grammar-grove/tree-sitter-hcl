@@ -76,25 +76,57 @@ foo =  true ? false : true  ? "yes" : "no"
       (expression
         (conditional
           (expression
+            (literal_value
+              (bool_lit)))
+          (expression
+            (literal_value
+              (bool_lit)))
+          (expression
             (conditional
               (expression
                 (literal_value
                   (bool_lit)))
               (expression
                 (literal_value
-                  (bool_lit)))
+                  (string_lit
+                    (quoted_template_start)
+                    (template_literal)
+                    (quoted_template_end))))
               (expression
                 (literal_value
-                  (bool_lit)))))
+                  (string_lit
+                    (quoted_template_start)
+                    (template_literal)
+                    (quoted_template_end)))))))))))
+
+================================================================================
+chained conditional is right associative
+================================================================================
+
+a = c ? x : d ? y : z
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (attribute
+      (identifier)
+      (expression
+        (conditional
           (expression
-            (literal_value
-              (string_lit
-                (quoted_template_start)
-                (template_literal)
-                (quoted_template_end))))
+            (variable_expr
+              (identifier)))
           (expression
-            (literal_value
-              (string_lit
-                (quoted_template_start)
-                (template_literal)
-                (quoted_template_end)))))))))
+            (variable_expr
+              (identifier)))
+          (expression
+            (conditional
+              (expression
+                (variable_expr
+                  (identifier)))
+              (expression
+                (variable_expr
+                  (identifier)))
+              (expression
+                (variable_expr
+                  (identifier))))))))))

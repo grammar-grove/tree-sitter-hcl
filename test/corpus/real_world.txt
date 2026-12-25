@@ -1,0 +1,195 @@
+================================================================================
+provider with chained traversal
+================================================================================
+
+provider "example" {
+  host  = data.example_cluster.this.endpoint
+  token = base64decode(data.example_cluster.this.auth.0.token)
+}
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (block
+      (identifier)
+      (string_lit
+        (quoted_template_start)
+        (template_literal)
+        (quoted_template_end))
+      (block_start)
+      (body
+        (attribute
+          (identifier)
+          (expression
+            (variable_expr
+              (identifier))
+            (get_attr
+              (identifier))
+            (get_attr
+              (identifier))
+            (get_attr
+              (identifier))))
+        (attribute
+          (identifier)
+          (expression
+            (function_call
+              (identifier)
+              (function_arguments
+                (expression
+                  (variable_expr
+                    (identifier))
+                  (get_attr
+                    (identifier))
+                  (get_attr
+                    (identifier))
+                  (get_attr
+                    (identifier))
+                  (index
+                    (legacy_index))
+                  (get_attr
+                    (identifier))))))))
+      (block_end))))
+
+================================================================================
+locals, counts and conditional names
+================================================================================
+
+locals {
+  bucket_name = var.bucket_name == "" ? example_bucket.this[0].name : var.bucket_name
+}
+
+resource "example_object" "license" {
+  count  = var.cert_name != "" && var.bucket_name == "" ? 1 : 0
+  source = var.license_path
+  tags   = merge(var.tags, { Name = "${local.prefix}-license" })
+}
+
+--------------------------------------------------------------------------------
+
+(config_file
+  (body
+    (block
+      (identifier)
+      (block_start)
+      (body
+        (attribute
+          (identifier)
+          (expression
+            (conditional
+              (expression
+                (operation
+                  (binary_operation
+                    (variable_expr
+                      (identifier))
+                    (get_attr
+                      (identifier))
+                    (literal_value
+                      (string_lit
+                        (quoted_template_start)
+                        (quoted_template_end))))))
+              (expression
+                (variable_expr
+                  (identifier))
+                (get_attr
+                  (identifier))
+                (index
+                  (new_index
+                    (expression
+                      (literal_value
+                        (numeric_lit)))))
+                (get_attr
+                  (identifier)))
+              (expression
+                (variable_expr
+                  (identifier))
+                (get_attr
+                  (identifier)))))))
+      (block_end))
+    (block
+      (identifier)
+      (string_lit
+        (quoted_template_start)
+        (template_literal)
+        (quoted_template_end))
+      (string_lit
+        (quoted_template_start)
+        (template_literal)
+        (quoted_template_end))
+      (block_start)
+      (body
+        (attribute
+          (identifier)
+          (expression
+            (conditional
+              (expression
+                (operation
+                  (binary_operation
+                    (operation
+                      (binary_operation
+                        (variable_expr
+                          (identifier))
+                        (get_attr
+                          (identifier))
+                        (literal_value
+                          (string_lit
+                            (quoted_template_start)
+                            (quoted_template_end)))))
+                    (operation
+                      (binary_operation
+                        (variable_expr
+                          (identifier))
+                        (get_attr
+                          (identifier))
+                        (literal_value
+                          (string_lit
+                            (quoted_template_start)
+                            (quoted_template_end))))))))
+              (expression
+                (literal_value
+                  (numeric_lit)))
+              (expression
+                (literal_value
+                  (numeric_lit))))))
+        (attribute
+          (identifier)
+          (expression
+            (variable_expr
+              (identifier))
+            (get_attr
+              (identifier))))
+        (attribute
+          (identifier)
+          (expression
+            (function_call
+              (identifier)
+              (function_arguments
+                (expression
+                  (variable_expr
+                    (identifier))
+                  (get_attr
+                    (identifier)))
+                (expression
+                  (collection_value
+                    (object
+                      (object_start)
+                      (object_elem
+                        (expression
+                          (variable_expr
+                            (identifier)))
+                        (expression
+                          (template_expr
+                            (quoted_template
+                              (quoted_template_start)
+                              (template_interpolation
+                                (template_interpolation_start)
+                                (expression
+                                  (variable_expr
+                                    (identifier))
+                                  (get_attr
+                                    (identifier)))
+                                (template_interpolation_end))
+                              (template_literal)
+                              (quoted_template_end)))))
+                      (object_end)))))))))
+      (block_end))))

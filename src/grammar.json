@@ -301,7 +301,7 @@
       "members": [
         {
           "type": "PATTERN",
-          "value": "[0-9]+(\\.[0-9]+([eE][-+]?[0-9]+)?)?"
+          "value": "[0-9]+(\\.[0-9]+)?([eE][-+]?[0-9]+)?"
         },
         {
           "type": "PATTERN",
@@ -942,7 +942,7 @@
       }
     },
     "conditional": {
-      "type": "PREC_LEFT",
+      "type": "PREC_RIGHT",
       "value": 0,
       "content": {
         "type": "SEQ",
@@ -1730,11 +1730,7 @@
               },
               {
                 "type": "PATTERN",
-                "value": "[^*]*\\*+([^/*][^*]*\\*+)*"
-              },
-              {
-                "type": "STRING",
-                "value": "/"
+                "value": "([^*]|\\*+[^*/])*\\*+\\/"
               }
             ]
           }
